@@ -19,6 +19,7 @@ import static java.lang.Thread.sleep;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -41,7 +42,7 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
  * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list
  */
 
-@TeleOp(name="Bot", group="Iterative OpMode")
+@TeleOp(name="Botcam", group="Iterative OpMode")
 public class Bot1camteststuff extends OpMode {
 
     // Declare OpMode members.
@@ -51,8 +52,8 @@ public class Bot1camteststuff extends OpMode {
     private DcMotor intake = null;
     private DcMotor flywheel = null;
     private DcMotor spinthing; // thingy for intake
+    private DcMotor turret = null;
     private Servo servothing = null;
-
     private Limelight3A limelight;
     /*
      * Code to run ONCE when the driver hits INIT
@@ -69,6 +70,7 @@ public class Bot1camteststuff extends OpMode {
         flywheel = hardwareMap.get(DcMotor.class, "flywheel");
         spinthing = hardwareMap.get(DcMotor.class, "spinything");
         servothing = hardwareMap.get(Servo.class, "servothing");
+        turret = hardwareMap.get(DcMotorEx.class, "spin");
 
         // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
         // Pushing the left stick forward MUST make robot go forward. So adjust these two lines based on your first test drive.
@@ -78,10 +80,6 @@ public class Bot1camteststuff extends OpMode {
         intake.setDirection(DcMotor.Direction.FORWARD);
         flywheel.setDirection(DcMotor.Direction.FORWARD);
         spinthing.setDirection(DcMotorSimple.Direction.FORWARD);
-
-
-
-
     }
 
     /*
@@ -110,6 +108,7 @@ public class Bot1camteststuff extends OpMode {
         double intakepower;
         double flywheelpower;
         double spinthingpower;
+        double turretpower;
         // Choose to drive using either Tank Mode, or POV Mode
         // Comment out the method that's not used.  The default below is POV .
 
@@ -123,13 +122,15 @@ public class Bot1camteststuff extends OpMode {
         intakepower = gamepad2.left_trigger;
         flywheelpower = -gamepad2.right_trigger;
         spinthingpower = gamepad2.right_trigger;
-
-        // Send calculated power to wheels
+        turretpower = gamepad2.left_stick_x;
+//
+//         Send calculated power to wheels
         leftDrive.setPower(leftPower);
         rightDrive.setPower(rightPower / 1.25);
         intake.setPower(intakepower);
         flywheel.setPower(flywheelpower / 1.2);
         spinthing.setPower(spinthingpower);
+        turret.setPower(turretpower/2);
 
         telemetry.update();
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
@@ -149,26 +150,29 @@ public class Bot1camteststuff extends OpMode {
                 Pose3D botpose = result.getBotpose();
                 telemetry.addData("tx", result.getTx());
                 telemetry.addData("ty", result.getTy());
+                telemetry.addData("found THING", null);
                 telemetry.addData("Botpose", botpose.toString());
-                if (gamepad1.b) {
-                    servothing.setPosition(0.25);
-                }
-                if (gamepad1.y) {
-                    servothing.setPosition(0.7);
-                }
 
-                if (gamepad2.left_bumper && gamepad2.right_bumper) {
-                    intake.setPower(-1);
-                    flywheel.setPower(1);
-                    spinthing.setPower(-1);
-                }
-                // Show the elapsed game time and wheel power.
-                telemetry.addData("Status", "Run Time: " + runtime.toString());
-                telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
             }
+
+
+        if (gamepad1.b) {
+            servothing.setPosition(0.25);
         }
+        if (gamepad1.y) {
+            servothing.setPosition(0.7);
+        }
+
+        if (gamepad2.left_bumper && gamepad2.right_bumper) {
+            intake.setPower(-1);
+            flywheel.setPower(1);
+            spinthing.setPower(-1);
+        }
+        // Show the elapsed game time and wheel power.
+        telemetry.addData("Status", "Run Time: " + runtime.toString());
+        telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
 
         /*
          * Code to run ONCE after the driver hits STOP
          */
-    }}
+    }}}

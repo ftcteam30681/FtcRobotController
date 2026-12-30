@@ -31,9 +31,10 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 /*
  * This file contains an example of an iterative (Non-Linear) "OpMode".
@@ -49,7 +50,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
  * Remove or comment out the @Disabled line to add this OpMode to the Driver Station OpMode list
  */
 
-@TeleOp(name="Basic: Iterative OpMode", group="Iterative OpMode")
+@TeleOp(name="Bot2", group="Iterative OpMode")
 public class Bot2_basicopmode extends OpMode{
 
     // Declare OpMode members.
@@ -58,7 +59,7 @@ public class Bot2_basicopmode extends OpMode{
     private DcMotor rightDrive = null;
     private DcMotor intake = null;
     private DcMotor flywheel = null;
-    private Servo servothing = null;
+    private CRServo servothing = null;
     /*
      * Code to run ONCE when the driver hits INIT
      */
@@ -72,7 +73,7 @@ public class Bot2_basicopmode extends OpMode{
         rightDrive = hardwareMap.get(DcMotor.class, "right_drive");
         intake = hardwareMap.get(DcMotor.class, "intake");
         flywheel = hardwareMap.get(DcMotor.class, "flywheel");
-        servothing = hardwareMap.get(Servo.class, "servothing");
+        servothing = hardwareMap.get(CRServo.class, "servothing");
 
 
         // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
@@ -139,21 +140,19 @@ public class Bot2_basicopmode extends OpMode{
             intake.setPower(-0.5);
             flywheel.setPower(1);
         }
-        if (gamepad2.b){
-            servothing.setPosition(0);
+            if (gamepad2.b) {
+                telemetry.addData("b pressed", null);
+                servothing.setPower(-1.0);   // Full speed forward
+            } else {
+               servothing .setPower(0.0);   // Stop
+            }
+
+            telemetry.addData("Servo Power", servothing.getPower());
+            telemetry.update();
         }
-        if (gamepad2.y) {
-            servothing.setPosition( 0.7);
-        }
-        // Show the elapsed game time and wheel power.
-        telemetry.addData("Status", "Run Time: " + runtime.toString());
-        telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
-    }
-    /*
-     * Code to run ONCE after the driver hits STOP
-     */
-    @Override
-    public void stop() {
     }
 
-}
+
+
+
+

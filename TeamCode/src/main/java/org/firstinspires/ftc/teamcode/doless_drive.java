@@ -29,6 +29,7 @@
 
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -65,6 +66,15 @@ import com.qualcomm.robotcore.hardware.configuration.annotations.MotorType;
 public class doless_drive extends LinearOpMode {
     private DcMotor leftDrive = null;
     private DcMotor rightDrive = null;
+    private Limelight3A limelight;
+
+//     telemetry.update();
+//    limelight = hardwareMap.get(Limelight3A.class, "limelight");
+//
+//        telemetry.setMsTransmissionInterval(11);
+//
+//        limelight.pipelineSwitch(0);
+
 
     private void driveForward(double power, long milliseconds) {
         leftDrive.setPower(power + 0.2);

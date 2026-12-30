@@ -52,6 +52,7 @@ public class Bot1_basicopmode extends OpMode {
     private DcMotor flywheel = null;
     private DcMotor spinthing; // thingy for intake
     private Servo servothing = null;
+    private DcMotor turret = null;
 
     private Limelight3A limelight;
     /*
@@ -69,6 +70,7 @@ public class Bot1_basicopmode extends OpMode {
         flywheel = hardwareMap.get(DcMotor.class, "flywheel");
         spinthing = hardwareMap.get(DcMotor.class, "spinything");
         servothing = hardwareMap.get(Servo.class, "servothing");
+        turret = hardwareMap.get(DcMotor.class, "turret");
 
         // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
         // Pushing the left stick forward MUST make robot go forward. So adjust these two lines based on your first test drive.
@@ -78,10 +80,6 @@ public class Bot1_basicopmode extends OpMode {
         intake.setDirection(DcMotor.Direction.FORWARD);
         flywheel.setDirection(DcMotor.Direction.FORWARD);
         spinthing.setDirection(DcMotorSimple.Direction.FORWARD);
-
-
-
-
     }
 
     /*
@@ -110,6 +108,7 @@ public class Bot1_basicopmode extends OpMode {
         double intakepower;
         double flywheelpower;
         double spinthingpower;
+        double turretpower;
         // Choose to drive using either Tank Mode, or POV Mode
         // Comment out the method that's not used.  The default below is POV .
 
@@ -123,6 +122,7 @@ public class Bot1_basicopmode extends OpMode {
         intakepower = gamepad2.left_trigger;
         flywheelpower = -gamepad2.right_trigger;
         spinthingpower = gamepad2.right_trigger;
+        turretpower = gamepad2.left_stick_x;
 
         // Send calculated power to wheels
         leftDrive.setPower(leftPower);
@@ -130,6 +130,7 @@ public class Bot1_basicopmode extends OpMode {
         intake.setPower(intakepower);
         flywheel.setPower(flywheelpower / 1.2);
         spinthing.setPower(spinthingpower);
+        turret.setPower(turretpower);
 
         telemetry.update();
         limelight = hardwareMap.get(Limelight3A.class, "limelight");
@@ -138,37 +139,19 @@ public class Bot1_basicopmode extends OpMode {
 
         limelight.pipelineSwitch(0);
 
-        /*
-         * Starts polling for data.
-         */
-        limelight.start();
-
-        LLResult result = limelight.getLatestResult();
-        if (result != null) {
-            if (result.isValid()) {
-                Pose3D botpose = result.getBotpose();
-                telemetry.addData("tx", result.getTx());
-                telemetry.addData("ty", result.getTy());
-                telemetry.addData("Botpose", botpose.toString());
-                if (gamepad1.b) {
-                    servothing.setPosition(0.25);
-                }
-                if (gamepad1.y) {
-                    servothing.setPosition(0.7);
-                }
-
-                if (gamepad2.left_bumper && gamepad2.right_bumper) {
-                    intake.setPower(-1);
-                    flywheel.setPower(1);
-                    spinthing.setPower(-1);
-                }
-                // Show the elapsed game time and wheel power.
-                telemetry.addData("Status", "Run Time: " + runtime.toString());
-                telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
-            }
+        if (gamepad1.b) {
+            servothing.setPosition(0.25);
         }
-
-        /*
-         * Code to run ONCE after the driver hits STOP
-         */
-    }}
+        if (gamepad1.y) {
+            servothing.setPosition(0.7);
+        }
+        if (gamepad2.left_bumper && gamepad2.right_bumper) {
+            intake.setPower(-1);
+            flywheel.setPower(1);
+            spinthing.setPower(-1);
+        }
+        // Show the elapsed game time and wheel power.
+        telemetry.addData("Status", "Run Time: " + runtime.toString());
+        telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
+    }
+}
